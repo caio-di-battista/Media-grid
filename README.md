@@ -71,8 +71,8 @@ No installation needed. Works 100% offline.
 **Caio Mesquita Di Battista**  
 Computer Science Student • 1st Semester
 
-- GitHub: [@seu-usuario](https://github.com/seu-usuario)
-- LinkedIn: [Seu LinkedIn](https://www.linkedin.com/in/seu-perfil)
+- GitHub: [@seu-usuario](https://github.com/caio-di-battista)
+- LinkedIn: [Seu LinkedIn](https://www.linkedin.com/in/caio-mesquita-di-battista-94a499338)
 
 ---
 
