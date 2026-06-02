@@ -21,9 +21,11 @@
 
 Esse projeto foi desenvolvido de forma progressiva, conforme eu ia aprendendo desenvolvimento web. 
 
-Comecei com uma estrutura básica e fui adicionando as funcionalidades aos poucos. Muita coisa eu já tinha visto em projetos anteriores que fiz na faculdade (como jogos em C), e outras partes eu fui pesquisando e adaptando conforme a necessidade.
+Comecei com uma estrutura básica e fui adicionando as funcionalidades aos poucos. Muita coisa eu já tinha visto em projetos anteriores que fiz na faculdade (como jogos em C), e outras partes eu fui pesquisando e adaptando conforme a necessidade do projeto.
 
-Tem várias coisas aqui que eu ainda não entendo completamente por baixo dos panos (especialmente algumas partes mais avançadas de JavaScript), mas fui implementando mesmo assim e estudando conforme o projeto crescia. O objetivo era criar algo funcional e visualmente agradável usando só tecnologias web puras.
+Tem várias coisas aqui que eu ainda não entendo completamente por baixo dos panos (especialmente algumas partes de JavaScript), mas fui implementando mesmo assim e estudando conforme o projeto ia crescendo. O objetivo principal era criar algo funcional, bonito e útil usando só HTML, CSS e JavaScript puro, sem depender de frameworks.
+
+Foi um processo bem mão na massa, com bastante tentativa e erro, mas aprendi bastante no caminho.
 
 ### 🚀 Como usar
 
@@ -71,8 +73,8 @@ No installation needed. Works 100% offline.
 **Caio Mesquita Di Battista**  
 Computer Science Student • 1st Semester
 
-- GitHub: [@seu-usuario](https://github.com/caio-di-battista)
-- LinkedIn: [Seu LinkedIn](https://www.linkedin.com/in/caio-mesquita-di-battista-94a499338)
+- GitHub: [@caio-di-battista](https://github.com/caio-di-battista)
+- LinkedIn: [Caio Mesquita Di Battista](https://www.linkedin.com/in/caio-mesquita-di-battista-94a499338)
 
 ---
 
