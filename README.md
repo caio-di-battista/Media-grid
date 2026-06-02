@@ -78,4 +78,4 @@ Computer Science Student • 1st Semester
 
 ---
 
-⭐ Projeto desenvolvido para portfólio / Project made for portfolio
+⭐ Projeto desenvolvido por Caio Mesquita Di Battista • 2026
