@@ -5,134 +5,173 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Media Grid</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        body {
-            background: radial-gradient(1200px 600px at 50% -10%, #16161a 0%, #0a0a0b 55%);
-            color: #ececec;
-        }
-        .card {
-            position: relative;
-            overflow: hidden;
-            border-radius: 22px;
-            background: #0f0f12;
-            border: 1px solid rgba(255,255,255,.08);
-            transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
-        }
-        .card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(255,255,255,.18);
-            box-shadow: 0 24px 50px rgba(0,0,0,.45);
-        }
-        .card video, .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .card-overlay {
-            position: absolute; inset: 0;
-            background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.08) 45%, transparent 70%);
-            opacity: 0; transition: opacity .2s ease;
-        }
-        .card:hover .card-overlay { opacity: 1; }
-        .ghost-btn {
-            background: rgba(20,20,22,.72);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,.1);
-        }
-        video::cue { background: rgba(0,0,0,.72); color: #fff; }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; }
+        body { background: #07080a; color: #e8e8ea; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+        #rain { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .wrap { position: relative; z-index: 1; }
+        header { background: rgba(7,8,10,.55); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,.06); }
+        .lang-wrap { display: flex; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 999px; padding: 3px; }
+        .lang-btn { border: 0; background: transparent; color: #9a9aa3; padding: 6px 14px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+        .lang-btn.active { background: #fff; color: #111; }
+        #drop-zone { border: 1px dashed rgba(255,255,255,.14); border-radius: 20px; padding: 28px; text-align: center; color: #8d8d96; }
         #drop-zone.drag { border-color: #fff; background: rgba(255,255,255,.03); }
+        #media-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
+        @media (min-width: 900px) { #media-grid { grid-template-columns: 1fr 1fr; } }
+        .card { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 18px; background: #0d0e12; border: 1px solid rgba(255,255,255,.07); }
+        .card video, .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .card-name { position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0; font-size: 14px; text-shadow: 0 2px 10px #000; }
+        .cc { position: absolute; right: 14px; top: 14px; font-size: 10px; padding: 4px 8px; border-radius: 999px; background: #fff; color: #111; }
+        .icon-btn { border: 0; background: rgba(0,0,0,.45); color: #fff; width: 34px; height: 34px; border-radius: 999px; cursor: pointer; }
+        .del { position: absolute; top: 14px; left: 14px; opacity: 0; }
+        .card:hover .del { opacity: 1; }
+        #modal { display: none; position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.86); align-items: center; justify-content: center; padding: 24px; }
+        #modal.open { display: flex; }
+        .player-box { width: min(1200px, 96vw); }
+        .player-box.theater { width: 96vw; }
+        #modal-content video, #modal-content img { width: 100%; max-height: 78vh; background: #000; border-radius: 16px; }
+        .bar { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+        .bar button { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 12px; cursor: pointer; }
+        video::cue { background: rgba(0,0,0,.7); color: #fff; }
+        footer { border-top: 1px solid rgba(255,255,255,.06); padding: 28px 20px; text-align: center; }
+        footer a { color: #cfd3da; text-decoration: none; }
+        footer a:hover { color: #fff; }
     </style>
 </head>
-<body class="min-h-screen">
-
-    <header class="sticky top-0 z-40 border-b border-white/5 bg-black/40 backdrop-blur-xl">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-white text-black flex items-center justify-center">
-                    <i class="fa-solid fa-play"></i>
-                </div>
+<body>
+    <canvas id="rain"></canvas>
+    <div class="wrap">
+        <header class="sticky top-0 z-20">
+            <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-semibold tracking-tight">Media Grid</h1>
-                    <p class="text-xs text-zinc-500">Galeria local de vídeos e imagens</p>
+                    <h1 class="text-xl m-0 tracking-tight">Media Grid</h1>
+                    <p id="tagline" class="text-xs text-zinc-500 m-0 mt-1"></p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <select id="sort-select" class="bg-transparent border border-white/10 rounded-full px-3 py-2 text-sm">
+                        <option value="name">A-Z</option>
+                        <option value="size">Size</option>
+                    </select>
+                    <div class="lang-wrap">
+                        <button class="lang-btn active" id="btn-pt" onclick="setLang('pt')">PT</button>
+                        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+                    </div>
                 </div>
             </div>
-            <select id="sort-select" onchange="sortFiles()" class="bg-zinc-900/80 border border-white/10 rounded-full px-4 py-2 text-sm">
-                <option value="name">Nome</option>
-                <option value="size">Tamanho</option>
-                <option value="type">Tipo</option>
-            </select>
-        </div>
-    </header>
+        </header>
 
-    <main class="max-w-7xl mx-auto px-6 py-8">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-            <div class="relative w-full max-w-md">
-                <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-zinc-500 text-sm"></i>
-                <input id="search-input" class="w-full bg-zinc-900/70 border border-white/10 rounded-full pl-11 py-3 text-sm outline-none focus:border-white/30" placeholder="Buscar na galeria">
+        <main class="max-w-6xl mx-auto px-5 py-8">
+            <div class="flex items-center justify-between gap-4 mb-6">
+                <input id="search-input" class="w-full max-w-sm bg-transparent border border-white/10 rounded-full px-4 py-2 text-sm outline-none">
+                <div id="stats" class="text-sm text-zinc-500"></div>
             </div>
-            <div id="stats" class="text-sm text-zinc-500">0 arquivos</div>
-        </div>
-
-        <div id="drop-zone" class="border border-dashed border-white/15 rounded-[28px] p-10 text-center cursor-pointer mb-10 hover:border-white/30 transition-colors">
-            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-white/5 flex items-center justify-center">
-                <i class="fa-solid fa-plus text-xl text-zinc-300"></i>
+            <div id="drop-zone">
+                <p id="drop-title" class="text-white mb-2"></p>
+                <p id="drop-text" class="text-sm mb-4"></p>
+                <button id="select-btn" onclick="document.getElementById('file-input').click()" class="bg-white text-black rounded-full px-5 py-2 text-sm"></button>
+                <input id="file-input" type="file" multiple accept="video/*,image/*,.mkv,.mp4,.webm,.mov,.avi,.srt,.vtt,text/vtt" class="hidden">
             </div>
-            <h3 class="text-lg font-medium mb-2">Solte seus arquivos aqui</h3>
-            <p class="text-zinc-500 text-sm max-w-xl mx-auto mb-5">Aceita vídeos, imagens, SRT e VTT. Se o nome da legenda for igual ao do vídeo, ela entra sozinha. Também dá para adicionar no player.</p>
-            <button onclick="document.getElementById('file-input').click()" class="px-5 py-2.5 bg-white text-black rounded-full text-sm font-medium">Selecionar arquivos</button>
-            <input type="file" id="file-input" multiple accept="video/*,image/*,.mkv,.mp4,.webm,.mov,.avi,.srt,.vtt,text/vtt" class="hidden">
-        </div>
+            <div id="media-grid" class="mt-8"></div>
+            <p id="empty-state" class="text-center text-zinc-600 py-16"></p>
+        </main>
 
-        <div id="media-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-        <div id="empty-state" class="text-center py-16 text-zinc-600">Nenhum arquivo na galeria ainda</div>
-    </main>
+        <footer>
+            <p style="margin:0 0 8px; font-size:14px;">Media Grid · Caio Mesquita Di Battista</p>
+            <a href="https://github.com/caio-di-battista" target="_blank" rel="noopener">github.com/caio-di-battista</a>
+        </footer>
+    </div>
 
-    <input type="file" id="subtitle-input" accept=".srt,.vtt,text/vtt" class="hidden">
-
-    <div id="modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm items-center justify-center p-4">
-        <div class="w-full max-w-6xl">
-            <div class="flex items-center justify-between mb-4 gap-3">
-                <h3 id="modal-title" class="text-lg font-medium truncate"></h3>
-                <div class="flex items-center gap-2 flex-wrap justify-end">
-                    <button onclick="pickSubtitleForCurrent()" class="px-4 py-2 rounded-full ghost-btn text-sm">
-                        <i class="fa-solid fa-closed-captioning mr-2"></i>Adicionar legenda
-                    </button>
-                    <button id="subtitle-toggle" onclick="toggleSubtitles()" class="hidden px-4 py-2 rounded-full ghost-btn text-sm">Legendas</button>
-                    <button onclick="toggleTheaterMode()" class="px-4 py-2 rounded-full ghost-btn text-sm">Theater</button>
-                    <button onclick="toggleFullscreen()" class="px-4 py-2 rounded-full ghost-btn text-sm">Fullscreen</button>
-                    <button onclick="closeModal()" class="w-10 h-10 rounded-full ghost-btn">×</button>
+    <input id="subtitle-input" type="file" accept=".srt,.vtt,text/vtt" class="hidden">
+    <div id="modal">
+        <div class="player-box" id="player-box">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <h3 id="modal-title" class="m-0 text-base truncate"></h3>
+                <div class="bar">
+                    <button onclick="pickSubtitleForCurrent()" id="btn-add-sub"></button>
+                    <button onclick="toggleSubtitles()" id="subtitle-toggle" style="display:none"></button>
+                    <button onclick="toggleTheaterMode()" id="btn-theater"></button>
+                    <button onclick="toggleFullscreen()" id="btn-full"></button>
+                    <button onclick="closeModal()">✕</button>
                 </div>
             </div>
-            <div id="modal-content" class="bg-black rounded-[24px] overflow-hidden"></div>
+            <div id="modal-content"></div>
             <p id="subtitle-status" class="text-zinc-500 text-sm mt-3"></p>
         </div>
     </div>
 
-    <footer class="border-t border-white/5 py-8 mt-10 text-center text-sm text-zinc-500">
-        Media Grid · Caio Mesquita Di Battista
-    </footer>
-
     <script>
+        const i18n = {
+            pt: {
+                tagline: 'Galeria local de vídeos e imagens',
+                search: 'Buscar',
+                dropTitle: 'Solte os arquivos aqui',
+                dropText: 'Aceita vídeos, imagens, SRT e VTT. Se o nome for igual, a legenda entra sozinha. Também dá para adicionar no player.',
+                select: 'Selecionar arquivos',
+                empty: 'Nenhum arquivo na galeria',
+                addSub: 'Adicionar legenda',
+                subs: 'Legendas',
+                subsOff: 'Legendas off',
+                theater: 'Theater',
+                full: 'Tela cheia',
+                noSub: 'Nenhuma legenda. Use Adicionar legenda, mesmo com outro nome.',
+                hasSub: 'Legenda: '
+            },
+            en: {
+                tagline: 'Local video and image gallery',
+                search: 'Search',
+                dropTitle: 'Drop files here',
+                dropText: 'Accepts videos, images, SRT and VTT. Matching names attach automatically. You can also add subtitles in the player.',
+                select: 'Select files',
+                empty: 'No files in the gallery yet',
+                addSub: 'Add subtitle',
+                subs: 'Subtitles',
+                subsOff: 'Subtitles off',
+                theater: 'Theater',
+                full: 'Fullscreen',
+                noSub: 'No subtitle yet. Use Add subtitle, even if the filename is different.',
+                hasSub: 'Subtitle: '
+            }
+        };
+
+        let lang = 'pt';
         let mediaFiles = [];
         let pendingSubtitles = [];
-        let isTheaterMode = false;
         let currentModalItem = null;
         let pendingSubtitleTarget = null;
+        let theater = false;
 
-        function getBaseName(name) {
-            return name.replace(/\.[^.]+$/, '').toLowerCase().trim();
+        function t(key) { return i18n[lang][key]; }
+        function setLang(next) {
+            lang = next;
+            document.documentElement.lang = next;
+            document.getElementById('btn-pt').classList.toggle('active', next === 'pt');
+            document.getElementById('btn-en').classList.toggle('active', next === 'en');
+            document.getElementById('tagline').textContent = t('tagline');
+            document.getElementById('search-input').placeholder = t('search');
+            document.getElementById('drop-title').textContent = t('dropTitle');
+            document.getElementById('drop-text').textContent = t('dropText');
+            document.getElementById('select-btn').textContent = t('select');
+            document.getElementById('empty-state').textContent = t('empty');
+            document.getElementById('btn-add-sub').textContent = t('addSub');
+            document.getElementById('btn-theater').textContent = t('theater');
+            document.getElementById('btn-full').textContent = t('full');
+            document.getElementById('subtitle-toggle').textContent = t('subs');
+            if (currentModalItem) openModal(currentModalItem);
         }
-        function isSubtitleFile(file) {
-            const name = file.name.toLowerCase();
-            return name.endsWith('.srt') || name.endsWith('.vtt') || file.type === 'text/vtt';
-        }
+
+        function isVideoFile(file) { return file.type.startsWith('video/') || /\.(mkv|mp4|webm|mov|avi)$/i.test(file.name); }
+        function isSubtitleFile(file) { return /\.(srt|vtt)$/i.test(file.name) || file.type === 'text/vtt'; }
+        function getBaseName(name) { return name.replace(/\.[^.]+$/, '').toLowerCase(); }
         function srtToVtt(srt) {
             let text = srt.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
-            if (text.startsWith('\uFEFF')) text = text.slice(1);
+            if (text.charCodeAt(0) === 65279) text = text.slice(1);
             text = text.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
-            if (!text.startsWith('WEBVTT')) text = 'WEBVTT\n\n' + text;
-            return text;
+            return text.startsWith('WEBVTT') ? text : 'WEBVTT\n\n' + text;
         }
         async function createSubtitleUrl(file) {
             let content = await file.text();
-            if (file.name.toLowerCase().endsWith('.srt')) content = srtToVtt(content);
+            if (/\.srt$/i.test(file.name)) content = srtToVtt(content);
             else if (!content.trim().startsWith('WEBVTT')) content = 'WEBVTT\n\n' + content;
             return URL.createObjectURL(new Blob([content], { type: 'text/vtt' }));
         }
@@ -145,130 +184,85 @@
         }
         function tryMatchPendingSubtitles() {
             pendingSubtitles = pendingSubtitles.filter(sub => {
-                const match = mediaFiles.find(item =>
-                    (item.file.type.startsWith('video/') || /\.(mkv|mp4|webm|mov|avi)$/i.test(item.file.name)) &&
-                    getBaseName(item.file.name) === getBaseName(sub.name)
-                );
+                const match = mediaFiles.find(item => isVideoFile(item.file) && getBaseName(item.file.name) === getBaseName(sub.name));
                 if (match) { attachSubtitleToItem(match, sub); return false; }
                 return true;
             });
         }
-        function isVideoFile(file) {
-            return file.type.startsWith('video/') || /\.(mkv|mp4|webm|mov|avi)$/i.test(file.name);
-        }
-
-        function createMediaCard(item) {
+        function createCard(item) {
             const card = document.createElement('div');
-            card.className = 'card aspect-[16/10] cursor-pointer';
-            const isVideo = isVideoFile(item.file);
-            card.innerHTML = isVideo ? `
-                <video muted playsinline><source src="${item.url}"></video>
-                <div class="card-overlay"></div>
-                <div class="absolute left-4 bottom-4 right-4 flex items-end justify-between">
-                    <p class="text-sm font-medium truncate pr-3">${item.file.name}</p>
-                    ${item.subtitleUrl ? '<span class="text-[10px] px-2 py-1 rounded-full bg-white text-black">CC</span>' : ''}
-                </div>
-            ` : `
-                <img src="${item.url}" alt="${item.file.name}">
-                <div class="card-overlay"></div>
-                <p class="absolute left-4 bottom-4 right-4 text-sm font-medium truncate">${item.file.name}</p>
-            `;
-            if (isVideo) {
-                const video = card.querySelector('video');
-                card.addEventListener('mouseenter', () => { video.currentTime = 0; video.play().catch(() => {}); });
-                card.addEventListener('mouseleave', () => { video.pause(); video.currentTime = 0; });
+            card.className = 'card';
+            const video = isVideoFile(item.file);
+            card.innerHTML = video
+                ? `<video muted playsinline><source src="${item.url}"></video><p class="card-name">${item.file.name}</p>${item.subtitleUrl ? '<span class="cc">CC</span>' : ''}`
+                : `<img src="${item.url}" alt=""><p class="card-name">${item.file.name}</p>`;
+            if (video) {
+                const el = card.querySelector('video');
+                card.onmouseenter = () => { el.currentTime = 0; el.play().catch(() => {}); };
+                card.onmouseleave = () => { el.pause(); el.currentTime = 0; };
             }
             card.onclick = () => openModal(item);
             const del = document.createElement('button');
-            del.className = 'absolute top-3 right-3 w-8 h-8 rounded-full ghost-btn text-xs';
-            del.style.opacity = '0';
-            card.addEventListener('mouseenter', () => del.style.opacity = '1');
-            card.addEventListener('mouseleave', () => del.style.opacity = '0');
-            del.innerHTML = '<i class="fa-solid fa-trash"></i>';
-            del.onclick = (e) => { e.stopImmediatePropagation(); deleteFile(item); };
+            del.className = 'icon-btn del';
+            del.textContent = '✕';
+            del.onclick = e => { e.stopPropagation(); deleteFile(item); };
             card.appendChild(del);
             return card;
         }
-
         function renderGrid() {
             const grid = document.getElementById('media-grid');
             const empty = document.getElementById('empty-state');
             grid.innerHTML = '';
-            mediaFiles.forEach(item => grid.appendChild(createMediaCard(item)));
+            mediaFiles.forEach(item => grid.appendChild(createCard(item)));
             empty.style.display = mediaFiles.length ? 'none' : 'block';
             const mb = (mediaFiles.reduce((s, i) => s + (i.file.size || 0), 0) / 1024 / 1024).toFixed(1);
-            document.getElementById('stats').textContent = `${mediaFiles.length} arquivos • ${mb} MB`;
+            document.getElementById('stats').textContent = mediaFiles.length + ' • ' + mb + ' MB';
         }
-
         function addFiles(files) {
             const incoming = Array.from(files);
-            const media = incoming.filter(f => f.type.startsWith('image/') || isVideoFile(f));
-            const subs = incoming.filter(isSubtitleFile);
-            media.forEach(file => mediaFiles.push({ file, url: URL.createObjectURL(file), subtitleUrl: null, subtitleName: null }));
-            pendingSubtitles.push(...subs);
+            incoming.filter(f => f.type.startsWith('image/') || isVideoFile(f)).forEach(file => {
+                mediaFiles.push({ file, url: URL.createObjectURL(file), subtitleUrl: null, subtitleName: null });
+            });
+            pendingSubtitles.push(...incoming.filter(isSubtitleFile));
             tryMatchPendingSubtitles();
             renderGrid();
         }
         function deleteFile(item) {
-            if (!confirm(`Deletar "${item.file.name}"?`)) return;
             mediaFiles = mediaFiles.filter(i => i !== item);
             if (item.url) URL.revokeObjectURL(item.url);
             if (item.subtitleUrl) URL.revokeObjectURL(item.subtitleUrl);
             if (currentModalItem === item) closeModal();
             renderGrid();
         }
-        function sortFiles() {
-            const type = document.getElementById('sort-select').value;
-            mediaFiles.sort((a, b) => {
-                if (type === 'size') return (b.file.size || 0) - (a.file.size || 0);
-                if (type === 'type') return a.file.type.localeCompare(b.file.type);
-                return a.file.name.localeCompare(b.file.name);
-            });
-            renderGrid();
-        }
-        function filterFiles(term) {
-            document.querySelectorAll('#media-grid > div').forEach(card => {
-                const name = (card.querySelector('p') || {}).textContent || '';
-                card.style.display = name.toLowerCase().includes(term.toLowerCase()) ? '' : 'none';
-            });
-        }
         function openModal(item) {
             currentModalItem = item;
-            const modal = document.getElementById('modal');
+            document.getElementById('modal-title').textContent = item.file.name;
             const content = document.getElementById('modal-content');
             const toggle = document.getElementById('subtitle-toggle');
             const status = document.getElementById('subtitle-status');
-            document.getElementById('modal-title').textContent = item.file.name;
             content.innerHTML = '';
             if (isVideoFile(item.file)) {
                 const video = document.createElement('video');
-                video.controls = true;
-                video.autoplay = true;
-                video.className = 'w-full max-h-[78vh]';
-                video.src = item.url;
+                video.controls = true; video.autoplay = true; video.src = item.url;
                 if (item.subtitleUrl) {
                     const track = document.createElement('track');
-                    track.kind = 'subtitles';
-                    track.label = 'Legenda';
-                    track.srclang = 'pt';
-                    track.src = item.subtitleUrl;
-                    track.default = true;
+                    track.kind = 'subtitles'; track.label = 'CC'; track.srclang = lang; track.src = item.subtitleUrl; track.default = true;
                     video.appendChild(track);
-                    toggle.classList.remove('hidden');
-                    status.textContent = 'Legenda atual: ' + item.subtitleName;
+                    toggle.style.display = 'inline-block';
+                    toggle.textContent = t('subs');
+                    status.textContent = t('hasSub') + item.subtitleName;
                     video.addEventListener('loadedmetadata', () => { if (video.textTracks[0]) video.textTracks[0].mode = 'showing'; });
                 } else {
-                    toggle.classList.add('hidden');
-                    status.textContent = 'Nenhuma legenda ainda. Use “Adicionar legenda” mesmo se o nome for diferente.';
+                    toggle.style.display = 'none';
+                    status.textContent = t('noSub');
                 }
                 content.appendChild(video);
             } else {
-                content.innerHTML = '<img src="' + item.url + '" class="w-full max-h-[78vh] object-contain mx-auto" alt="">';
-                toggle.classList.add('hidden');
+                content.innerHTML = `<img src="${item.url}" alt="">`;
+                toggle.style.display = 'none';
                 status.textContent = '';
             }
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            document.getElementById('modal').classList.add('open');
         }
         function pickSubtitleForCurrent() {
             if (!currentModalItem) return;
@@ -280,19 +274,16 @@
             if (!video || !video.textTracks[0]) return;
             const track = video.textTracks[0];
             track.mode = track.mode === 'showing' ? 'hidden' : 'showing';
-            document.getElementById('subtitle-toggle').textContent = track.mode === 'showing' ? 'Legendas' : 'Legendas off';
+            document.getElementById('subtitle-toggle').textContent = track.mode === 'showing' ? t('subs') : t('subsOff');
         }
         function closeModal() {
             document.getElementById('modal-content').innerHTML = '';
-            document.getElementById('modal').classList.add('hidden');
-            document.getElementById('modal').classList.remove('flex');
+            document.getElementById('modal').classList.remove('open');
             currentModalItem = null;
         }
         function toggleTheaterMode() {
-            const content = document.getElementById('modal-content');
-            isTheaterMode = !isTheaterMode;
-            content.parentElement.classList.toggle('max-w-6xl', !isTheaterMode);
-            content.parentElement.classList.toggle('max-w-[95vw]', isTheaterMode);
+            theater = !theater;
+            document.getElementById('player-box').classList.toggle('theater', theater);
         }
         function toggleFullscreen() {
             const modal = document.getElementById('modal');
@@ -300,22 +291,53 @@
             else document.exitFullscreen();
         }
 
+        const canvas = document.getElementById('rain');
+        const ctx = canvas.getContext('2d');
+        let drops = [];
+        function resizeRain() {
+            canvas.width = innerWidth; canvas.height = innerHeight;
+            drops = Array.from({ length: Math.floor(innerWidth / 14) }, () => ({
+                x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                len: 12 + Math.random() * 18, speed: 4 + Math.random() * 7
+            }));
+        }
+        function drawRain() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = 'rgba(180,190,210,.22)';
+            ctx.lineWidth = 1;
+            drops.forEach(d => {
+                ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + 1.2, d.y + d.len); ctx.stroke();
+                d.y += d.speed; d.x += 0.35;
+                if (d.y > canvas.height) { d.y = -20; d.x = Math.random() * canvas.width; }
+            });
+            requestAnimationFrame(drawRain);
+        }
+        resizeRain(); drawRain(); addEventListener('resize', resizeRain);
+
         const dropZone = document.getElementById('drop-zone');
         const fileInput = document.getElementById('file-input');
-        dropZone.addEventListener('click', e => { if (!e.target.closest('button')) fileInput.click(); });
+        dropZone.addEventListener('click', e => { if (e.target.id !== 'select-btn') fileInput.click(); });
         fileInput.addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
         document.getElementById('subtitle-input').addEventListener('change', async e => {
             const file = e.target.files[0];
             if (file && pendingSubtitleTarget) await attachSubtitleToItem(pendingSubtitleTarget, file);
-            pendingSubtitleTarget = null;
-            e.target.value = '';
+            pendingSubtitleTarget = null; e.target.value = '';
         });
         dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
         dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
         dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag'); addFiles(e.dataTransfer.files); });
-        document.getElementById('search-input').addEventListener('input', e => filterFiles(e.target.value));
+        document.getElementById('search-input').addEventListener('input', e => {
+            document.querySelectorAll('#media-grid .card').forEach(card => {
+                card.style.display = card.innerText.toLowerCase().includes(e.target.value.toLowerCase()) ? '' : 'none';
+            });
+        });
+        document.getElementById('sort-select').addEventListener('change', e => {
+            mediaFiles.sort((a, b) => e.target.value === 'size' ? (b.file.size || 0) - (a.file.size || 0) : a.file.name.localeCompare(b.file.name));
+            renderGrid();
+        });
         document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+        setLang('pt');
     </script>
 </body>
 </html>
