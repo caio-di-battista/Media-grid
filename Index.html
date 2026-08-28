@@ -9,11 +9,16 @@
     <style>
         .media-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
         .media-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+        video::cue {
+            background: rgba(0, 0, 0, 0.72);
+            color: #fff;
+            font-size: 1.05rem;
+            line-height: 1.35;
+        }
     </style>
 </head>
 <body class="bg-zinc-950 text-zinc-200">
 
-    <!-- HEADER -->
     <header class="bg-zinc-900 border-b border-zinc-800 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-8 py-5 flex items-center justify-between">
             <div class="flex items-center gap-x-4">
@@ -53,7 +58,6 @@
         </div>
     </header>
 
-    <!-- SEARCH + STATS -->
     <div class="max-w-7xl mx-auto px-8 py-6 flex items-center justify-between border-b border-zinc-800">
         <div class="relative w-full max-w-md">
             <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-zinc-500"></i>
@@ -62,25 +66,23 @@
         <div id="stats" class="text-zinc-400 text-sm font-medium whitespace-nowrap">0 arquivos • 0 MB</div>
     </div>
 
-    <!-- DRAG & DROP -->
     <div class="max-w-7xl mx-auto px-8 py-8">
         <div id="drop-zone" class="border-2 border-dashed border-zinc-700 rounded-3xl p-12 text-center cursor-pointer hover:border-zinc-500 transition-colors">
             <div class="flex flex-col items-center">
                 <div class="w-16 h-16 bg-zinc-900 rounded-2xl flex items-center justify-center mb-4">
                     <i class="fa-solid fa-cloud-upload-alt text-4xl text-zinc-400"></i>
                 </div>
-                <h3 class="text-xl font-semibold mb-2">Arraste vídeos e imagens aqui</h3>
-                <p class="text-zinc-400 mb-4">Ou clique para selecionar</p>
+                <h3 class="text-xl font-semibold mb-2">Arraste vídeos, imagens e legendas aqui</h3>
+                <p class="text-zinc-400 mb-4">Aceita MP4, imagens, SRT e VTT. Se o nome for igual ao do vídeo, a legenda entra sozinha.</p>
                 <button onclick="document.getElementById('file-input').click()" class="px-6 py-3 bg-white text-black font-semibold rounded-2xl flex items-center gap-x-2 hover:bg-zinc-200 transition-colors">
                     <i class="fa-solid fa-plus"></i>
                     <span>Selecionar arquivos</span>
                 </button>
-                <input type="file" id="file-input" multiple accept="video/*,image/*" class="hidden">
+                <input type="file" id="file-input" multiple accept="video/*,image/*,.srt,.vtt,text/vtt" class="hidden">
             </div>
         </div>
     </div>
 
-    <!-- MEDIA GRID -->
     <div class="max-w-7xl mx-auto px-8 pb-8">
         <div id="media-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4"></div>
         <div id="empty-state" class="text-center py-12">
@@ -89,12 +91,16 @@
         </div>
     </div>
 
-    <!-- MODAL -->
+    <input type="file" id="subtitle-input" accept=".srt,.vtt,text/vtt" class="hidden">
+
     <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
         <div class="max-w-6xl w-full mx-4">
             <div class="flex justify-between items-center mb-4 px-2">
-                <h3 id="modal-title" class="text-xl font-semibold text-white"></h3>
+                <h3 id="modal-title" class="text-xl font-semibold text-white truncate pr-4"></h3>
                 <div class="flex items-center gap-3">
+                    <button id="subtitle-toggle" onclick="toggleSubtitles()" class="hidden px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-2xl text-sm flex items-center gap-x-2">
+                        <i class="fa-solid fa-closed-captioning"></i><span id="subtitle-toggle-text">Legendas</span>
+                    </button>
                     <button onclick="toggleTheaterMode()" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-2xl text-sm flex items-center gap-x-2">
                         <i class="fa-solid fa-expand"></i><span>Theater</span>
                     </button>
@@ -105,10 +111,10 @@
                 </div>
             </div>
             <div id="modal-content" class="bg-black rounded-3xl overflow-hidden"></div>
+            <p id="subtitle-status" class="text-zinc-400 text-sm mt-3 px-2"></p>
         </div>
     </div>
 
-    <!-- FOOTER -->
     <footer class="bg-zinc-900 border-t border-zinc-800 py-10 mt-12">
         <div class="max-w-7xl mx-auto px-8 text-center">
             <div class="flex justify-center items-center gap-x-3 mb-4">
@@ -118,32 +124,81 @@
                 <span class="font-semibold text-lg">Media Grid</span>
             </div>
             <p class="text-zinc-400 text-sm mb-4">
-                Projeto desenvolvido por <span class="text-white font-medium">Caio Mesquita Di Battista</span> • Ciência da Computação • 2026
+                Projeto desenvolvido por <span class="text-white font-medium">Caio Mesquita Di Battista</span>
             </p>
             <div class="flex justify-center gap-x-6 text-sm">
-                <a href="https://github.com/seu-usuario" target="_blank" class="hover:text-white transition-colors flex items-center gap-x-2">
+                <a href="https://github.com/caio-di-battista" target="_blank" class="hover:text-white transition-colors flex items-center gap-x-2">
                     <i class="fa-brands fa-github"></i> <span>GitHub</span>
                 </a>
-                <a href="#" class="hover:text-white transition-colors">LinkedIn</a>
-                <a href="#" class="hover:text-white transition-colors">Portfólio</a>
-            </div>
-            <div class="mt-8 pt-6 border-t border-zinc-800 text-xs text-zinc-500">
-                Feito com HTML, Tailwind CSS e JavaScript puro • Projeto para portfólio
             </div>
         </div>
     </footer>
 
     <script>
         let mediaFiles = [];
+        let pendingSubtitles = [];
         let isTheaterMode = false;
+        let currentModalItem = null;
+        let pendingSubtitleTarget = null;
 
         function changeLanguage(lang) {
             alert(lang === 'pt' ? 'Idioma alterado para Português' : 'Language changed to English');
         }
 
-        function createMediaCard(file, url) {
+        function getBaseName(name) {
+            return name.replace(/\.[^.]+$/, '').toLowerCase().trim();
+        }
+
+        function isSubtitleFile(file) {
+            const name = file.name.toLowerCase();
+            return name.endsWith('.srt') || name.endsWith('.vtt') || file.type === 'text/vtt';
+        }
+
+        function srtToVtt(srt) {
+            let text = srt.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+            if (text.startsWith('\uFEFF')) text = text.slice(1);
+            text = text.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
+            if (!text.startsWith('WEBVTT')) text = 'WEBVTT\n\n' + text;
+            return text;
+        }
+
+        async function createSubtitleUrl(file) {
+            let content = await file.text();
+            if (file.name.toLowerCase().endsWith('.srt')) {
+                content = srtToVtt(content);
+            } else if (!content.trim().startsWith('WEBVTT')) {
+                content = 'WEBVTT\n\n' + content;
+            }
+            const blob = new Blob([content], { type: 'text/vtt' });
+            return URL.createObjectURL(blob);
+        }
+
+        async function attachSubtitleToItem(item, file) {
+            if (item.subtitleUrl) URL.revokeObjectURL(item.subtitleUrl);
+            item.subtitleUrl = await createSubtitleUrl(file);
+            item.subtitleName = file.name;
+            item.subtitleLang = 'pt';
+            renderGrid();
+        }
+
+        function tryMatchPendingSubtitles() {
+            pendingSubtitles = pendingSubtitles.filter(sub => {
+                const match = mediaFiles.find(item =>
+                    item.file.type.startsWith('video/') &&
+                    getBaseName(item.file.name) === getBaseName(sub.name)
+                );
+                if (match) {
+                    attachSubtitleToItem(match, sub);
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        function createMediaCard(item) {
+            const { file, url } = item;
             const card = document.createElement('div');
-            card.className = `media-card bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-800 cursor-pointer hover:border-zinc-700`;
+            card.className = 'media-card bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-800 cursor-pointer hover:border-zinc-700';
             const isVideo = file.type.startsWith('video/');
 
             let mediaHTML = isVideo ? `
@@ -154,7 +209,10 @@
                     <div class="absolute inset-0 flex items-center justify-center bg-black/40">
                         <i class="fa-solid fa-play text-white text-4xl opacity-90"></i>
                     </div>
-                    <div class="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-0.5 rounded">Vídeo</div>
+                    <div class="absolute bottom-2 left-2 flex gap-1">
+                        <span class="bg-black/70 text-white text-xs px-2 py-0.5 rounded">Vídeo</span>
+                        ${item.subtitleUrl ? '<span class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded">CC</span>' : ''}
+                    </div>
                 </div>
             ` : `
                 <div class="relative aspect-video bg-zinc-950">
@@ -165,52 +223,88 @@
 
             card.innerHTML = `
                 ${mediaHTML}
-                <div class="p-4 flex justify-between items-start">
-                    <div class="min-w-0 flex-1">
-                        <p class="font-medium text-sm truncate" title="${file.name}">${file.name}</p>
-                        <p class="text-xs text-zinc-500 mt-1">${(file.size / 1024 / 1024).toFixed(1)} MB</p>
-                    </div>
-                    <button onclick="downloadFile(event, '${url}', '${file.name}')" class="ml-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs flex items-center gap-x-1">
-                        <i class="fa-solid fa-download text-xs"></i>
-                    </button>
+                <div class="p-4">
+                    <p class="font-medium text-sm truncate" title="${file.name}">${file.name}</p>
+                    <p class="text-xs text-zinc-500 mt-1">${((file.size || 0) / 1024 / 1024).toFixed(1)} MB</p>
+                    ${isVideo ? `
+                        <button class="subtitle-btn mt-3 w-full px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-2xl text-xs flex items-center justify-center gap-x-2">
+                            <i class="fa-solid fa-closed-captioning"></i>
+                            <span>${item.subtitleUrl ? 'Trocar legenda' : 'Adicionar legenda'}</span>
+                        </button>
+                    ` : ''}
                 </div>
             `;
 
             if (isVideo) {
                 const video = card.querySelector('video');
-                card.addEventListener('mouseenter', () => { video.currentTime = 0; video.play().catch(()=>{}); });
+                card.addEventListener('mouseenter', () => { video.currentTime = 0; video.play().catch(() => {}); });
                 card.addEventListener('mouseleave', () => { video.pause(); video.currentTime = 0; });
             }
 
-            card.onclick = () => openModal(file, url);
+            card.onclick = () => openModal(item);
+
+            const subBtn = card.querySelector('.subtitle-btn');
+            if (subBtn) {
+                subBtn.onclick = (e) => {
+                    e.stopImmediatePropagation();
+                    pendingSubtitleTarget = item;
+                    document.getElementById('subtitle-input').click();
+                };
+            }
 
             const delBtn = document.createElement('button');
-            delBtn.className = `absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-full text-xs`;
-            delBtn.innerHTML = `<i class="fa-solid fa-trash text-xs"></i>`;
-            delBtn.onclick = (e) => { e.stopImmediatePropagation(); deleteFile(file, url, card); };
-
+            delBtn.className = 'absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-full text-xs';
+            delBtn.innerHTML = '<i class="fa-solid fa-trash text-xs"></i>';
+            delBtn.onclick = (e) => { e.stopImmediatePropagation(); deleteFile(item); };
             card.style.position = 'relative';
             card.appendChild(delBtn);
+
+            const dlBtn = document.createElement('button');
+            dlBtn.className = 'absolute top-2 right-10 bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded-full text-xs';
+            dlBtn.innerHTML = '<i class="fa-solid fa-download text-xs"></i>';
+            dlBtn.onclick = (e) => downloadFile(e, url, file.name);
+            card.appendChild(dlBtn);
+
+            item.element = card;
             return card;
         }
 
-        function exportProject() {
-            const htmlContent = document.documentElement.outerHTML;
-            const blob = new Blob([htmlContent], { type: 'text/html' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'media-grid-projeto.html';
-            link.click();
+        function renderGrid() {
+            const grid = document.getElementById('media-grid');
+            const empty = document.getElementById('empty-state');
+            grid.innerHTML = '';
+            mediaFiles.forEach(item => grid.appendChild(createMediaCard(item)));
+            empty.style.display = mediaFiles.length ? 'none' : 'block';
+            updateStats();
         }
 
-        document.addEventListener('keydown', function(e) {
-            const modal = document.getElementById('modal');
-            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
-            if ((e.key === 'Delete' || e.key === 'Backspace') && mediaFiles.length > 0 && modal.classList.contains('hidden')) {
-                const last = mediaFiles[mediaFiles.length - 1];
-                if (confirm(`Deletar "${last.file.name}"?`)) deleteFile(last.file, last.url, last.element);
+        function addFiles(files) {
+            const incoming = Array.from(files);
+            const media = incoming.filter(file => file.type.startsWith('image/') || file.type.startsWith('video/'));
+            const subs = incoming.filter(isSubtitleFile);
+
+            media.forEach(file => {
+                const url = URL.createObjectURL(file);
+                mediaFiles.push({ file, url, subtitleUrl: null, subtitleName: null });
+            });
+
+            pendingSubtitles.push(...subs);
+            tryMatchPendingSubtitles();
+
+            if (subs.length && !media.length && pendingSubtitles.length) {
+                alert('Legenda adicionada. Se o nome for igual ao do vídeo, ela entra sozinha. Senão, use o botão "Adicionar legenda" no card.');
             }
-        });
+
+            renderGrid();
+        }
+
+        function deleteFile(item) {
+            if (!confirm(`Deletar "${item.file.name}"?`)) return;
+            mediaFiles = mediaFiles.filter(current => current !== item);
+            if (item.url) URL.revokeObjectURL(item.url);
+            if (item.subtitleUrl) URL.revokeObjectURL(item.subtitleUrl);
+            renderGrid();
+        }
 
         function downloadFile(e, url, fileName) {
             e.stopImmediatePropagation();
@@ -224,17 +318,13 @@
 
         function sortFiles() {
             const sortType = document.getElementById('sort-select').value;
-            const grid = document.getElementById('media-grid');
-            let cards = Array.from(grid.children);
-
-            cards.sort((a, b) => {
-                const nameA = a.querySelector('p').textContent.toLowerCase();
-                const nameB = b.querySelector('p').textContent.toLowerCase();
-                const sizeA = parseFloat(a.querySelectorAll('p')[1].textContent);
-                const sizeB = parseFloat(b.querySelectorAll('p')[1].textContent);
-                const isVideoA = a.innerHTML.includes('fa-play');
-                const isVideoB = b.innerHTML.includes('fa-play');
-
+            mediaFiles.sort((a, b) => {
+                const nameA = a.file.name.toLowerCase();
+                const nameB = b.file.name.toLowerCase();
+                const sizeA = a.file.size || 0;
+                const sizeB = b.file.size || 0;
+                const isVideoA = a.file.type.startsWith('video/');
+                const isVideoB = b.file.type.startsWith('video/');
                 if (sortType === 'name') return nameA.localeCompare(nameB);
                 if (sortType === 'size') return sizeB - sizeA;
                 if (sortType === 'type') {
@@ -244,9 +334,7 @@
                 }
                 return 0;
             });
-
-            grid.innerHTML = '';
-            cards.forEach(card => grid.appendChild(card));
+            renderGrid();
         }
 
         function filterFiles(term) {
@@ -259,92 +347,81 @@
         }
 
         function updateStats() {
-            let totalSize = 0;
-            mediaFiles.forEach(item => totalSize += item.file.size || 0);
+            const totalSize = mediaFiles.reduce((sum, item) => sum + (item.file.size || 0), 0);
             const mb = (totalSize / 1024 / 1024).toFixed(1);
             document.getElementById('stats').textContent = `${mediaFiles.length} arquivos • ${mb} MB`;
         }
 
-        function addFiles(files) {
-            const grid = document.getElementById('media-grid');
-            const empty = document.getElementById('empty-state');
-
-            Array.from(files).forEach(file => {
-                if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-                    alert('Só aceitamos imagens e vídeos!');
-                    return;
-                }
-                const url = URL.createObjectURL(file);
-                const card = createMediaCard(file, url);
-                grid.appendChild(card);
-                mediaFiles.push({ file, url, element: card });
-            });
-
-            if (mediaFiles.length > 0) empty.style.display = 'none';
-            updateStats();
-            saveToLocalStorage();
-        }
-
-        function deleteFile(file, url, cardElement) {
-            if (!confirm(`Deletar "${file.name}"?`)) return;
-            mediaFiles = mediaFiles.filter(item => item.url !== url);
-            cardElement.remove();
-            updateStats();
-            saveToLocalStorage();
-            if (mediaFiles.length === 0) document.getElementById('empty-state').style.display = 'block';
-        }
-
-        function saveToLocalStorage() {
-            const toSave = mediaFiles.map(item => ({
-                name: item.file.name,
-                type: item.file.type,
-                size: item.file.size,
-                url: item.url
-            }));
-            localStorage.setItem('mediaGridFiles', JSON.stringify(toSave));
-        }
-
-        function loadFromLocalStorage() {
-            const saved = localStorage.getItem('mediaGridFiles');
-            if (!saved) return;
-
-            const files = JSON.parse(saved);
-            const grid = document.getElementById('media-grid');
-            const empty = document.getElementById('empty-state');
-
-            files.forEach(data => {
-                const fakeFile = new File([""], data.name, { type: data.type });
-                fakeFile.size = data.size;
-                const card = createMediaCard(fakeFile, data.url);
-                grid.appendChild(card);
-                mediaFiles.push({ file: fakeFile, url: data.url, element: card });
-            });
-
-            if (mediaFiles.length > 0) empty.style.display = 'none';
-            updateStats();
-        }
-
-        function openModal(file, url) {
+        function openModal(item) {
+            currentModalItem = item;
             const modal = document.getElementById('modal');
             const content = document.getElementById('modal-content');
             const title = document.getElementById('modal-title');
+            const toggle = document.getElementById('subtitle-toggle');
+            const status = document.getElementById('subtitle-status');
 
-            title.textContent = file.name;
+            title.textContent = item.file.name;
             content.innerHTML = '';
 
-            if (file.type.startsWith('video/')) {
-                content.innerHTML = `<video controls autoplay class="w-full max-h-[80vh] rounded-3xl"><source src="${url}" type="${file.type}"></video>`;
+            if (item.file.type.startsWith('video/')) {
+                const video = document.createElement('video');
+                video.controls = true;
+                video.autoplay = true;
+                video.className = 'w-full max-h-[80vh] rounded-3xl';
+                video.src = item.url;
+
+                if (item.subtitleUrl) {
+                    const track = document.createElement('track');
+                    track.kind = 'subtitles';
+                    track.label = 'Português';
+                    track.srclang = 'pt';
+                    track.src = item.subtitleUrl;
+                    track.default = true;
+                    video.appendChild(track);
+                    toggle.classList.remove('hidden');
+                    toggle.classList.add('flex');
+                    status.textContent = `Legenda: ${item.subtitleName}`;
+                    video.addEventListener('loadedmetadata', () => {
+                        if (video.textTracks[0]) video.textTracks[0].mode = 'showing';
+                    });
+                } else {
+                    toggle.classList.add('hidden');
+                    toggle.classList.remove('flex');
+                    status.textContent = 'Este vídeo ainda não tem legenda. Feche e use "Adicionar legenda" no card.';
+                }
+
+                content.appendChild(video);
             } else {
-                content.innerHTML = `<img src="${url}" class="w-full max-h-[80vh] object-contain rounded-3xl" alt="${file.name}">`;
+                content.innerHTML = `<img src="${item.url}" class="w-full max-h-[80vh] object-contain rounded-3xl" alt="${item.file.name}">`;
+                toggle.classList.add('hidden');
+                status.textContent = '';
             }
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
+        function toggleSubtitles() {
+            const video = document.querySelector('#modal-content video');
+            const label = document.getElementById('subtitle-toggle-text');
+            if (!video || !video.textTracks[0]) return;
+            const track = video.textTracks[0];
+            if (track.mode === 'showing') {
+                track.mode = 'hidden';
+                label.textContent = 'Legendas off';
+            } else {
+                track.mode = 'showing';
+                label.textContent = 'Legendas';
+            }
+        }
+
         function closeModal() {
             const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            content.innerHTML = '';
             modal.classList.remove('flex');
             modal.classList.add('hidden');
+            currentModalItem = null;
         }
 
         function toggleTheaterMode() {
@@ -369,19 +446,52 @@
             }
         }
 
-        // Setup
+        function exportProject() {
+            const htmlContent = document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'media-grid.html';
+            link.click();
+        }
+
+        document.addEventListener('keydown', function (e) {
+            const modal = document.getElementById('modal');
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
+
         const dropZone = document.getElementById('drop-zone');
         const fileInput = document.getElementById('file-input');
         const searchInput = document.getElementById('search-input');
+        const subtitleInput = document.getElementById('subtitle-input');
 
-        dropZone.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', e => addFiles(e.target.files));
+        dropZone.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            fileInput.click();
+        });
+        fileInput.addEventListener('change', e => {
+            addFiles(e.target.files);
+            e.target.value = '';
+        });
+        subtitleInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file && pendingSubtitleTarget) {
+                await attachSubtitleToItem(pendingSubtitleTarget, file);
+                pendingSubtitleTarget = null;
+            }
+            e.target.value = '';
+        });
         dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('border-blue-500', 'bg-zinc-900'); });
         dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-blue-500', 'bg-zinc-900'));
-        dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('border-blue-500', 'bg-zinc-900'); addFiles(e.dataTransfer.files); });
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('border-blue-500', 'bg-zinc-900');
+            addFiles(e.dataTransfer.files);
+        });
         searchInput.addEventListener('input', e => filterFiles(e.target.value));
-
-        loadFromLocalStorage();
+        document.getElementById('modal').addEventListener('click', function (e) {
+            if (e.target.id === 'modal') closeModal();
+        });
     </script>
 </body>
 </html>
