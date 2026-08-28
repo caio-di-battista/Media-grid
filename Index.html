@@ -19,8 +19,10 @@
         #drop-zone.drag { border-color: #fff; background: rgba(255,255,255,.03); }
         #media-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
         @media (min-width: 900px) { #media-grid { grid-template-columns: 1fr 1fr; } }
-        .card { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 18px; background: #0d0e12; border: 1px solid rgba(255,255,255,.07); }
-        .card video, .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .card { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 18px; background: #000; border: 1px solid rgba(255,255,255,.07); }
+        .card video, .card img { width: 100%; height: 100%; display: block; background: #000; }
+        .card video { object-fit: cover; }
+        .card img { object-fit: contain; }
         .card-name { position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0; font-size: 14px; text-shadow: 0 2px 10px #000; }
         .cc { position: absolute; right: 14px; top: 14px; font-size: 10px; padding: 4px 8px; border-radius: 999px; background: #fff; color: #111; }
         .icon-btn { border: 0; background: rgba(0,0,0,.45); color: #fff; width: 34px; height: 34px; border-radius: 999px; cursor: pointer; }
@@ -30,7 +32,7 @@
         #modal.open { display: flex; }
         .player-box { width: min(1200px, 96vw); }
         .player-box.theater { width: 96vw; }
-        #modal-content video, #modal-content img { width: 100%; max-height: 78vh; background: #000; border-radius: 16px; }
+        #modal-content video, #modal-content img { width: 100%; max-height: 78vh; object-fit: contain; background: #000; border-radius: 16px; }
         .bar { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
         .bar button { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 12px; cursor: pointer; }
         video::cue { background: rgba(0,0,0,.7); color: #fff; }
